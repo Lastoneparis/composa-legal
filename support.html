@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support — Composa for macOS</title>
+<meta name="description" content="Support for Composa: email a person directly, and fix the things people actually hit — a stalled model download, not enough disk space, slow renders, songs with no structure, and how to remove the model set.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/composa-icon.png">
+<link rel="stylesheet" href="composa.css">
+</head>
+<body>
+<a class="cx-skip" href="#main">Skip to content</a>
+
+<header class="cx-top">
+  <div class="cx-top-in">
+    <a class="cx-mark" href="index.html"><img src="assets/composa-icon.png" alt="">Composa</a>
+    <nav class="cx-menu" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html" aria-current="page">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <span class="cx-plat">macOS 14+ · Apple silicon</span>
+  </div>
+</header>
+
+<main id="main" class="cx-page cx-has-rail">
+
+<nav class="cx-rail" aria-label="On this page">
+  <p class="cx-rail-h">On this page</p>
+  <ol>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#download">Download problems</a></li>
+    <li><a href="#space">Disk space</a></li>
+    <li><a href="#slow">Slow renders</a></li>
+    <li><a href="#nostructure">No structure, no vocals</a></li>
+    <li><a href="#lyrics">Lyrics unavailable</a></li>
+    <li><a href="#remove">Removing the model</a></li>
+    <li><a href="#purchases">Purchases</a></li>
+    <li><a href="#files">Songs and exports</a></li>
+  </ol>
+</nav>
+
+<div class="cx-body">
+
+<p class="cx-kicker">Support</p>
+<h1 class="cx-title">Support</h1>
+<p class="cx-standfirst">Composa is made by one person. Mail goes to that person's inbox — not to a ticketing system, not to a chatbot — and is normally answered within two working days.</p>
+
+<div class="cx-contact">
+  <p><a class="cx-mail" href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  <p>To get a useful answer in one round trip, include: your Mac's model and chip, your macOS version, what you were doing, and what happened instead. If a render went wrong, the prompt and the seed (shown on the song) let it be reproduced exactly.</p>
+  <p class="cx-stamp">Bug reports and feature requests are equally welcome. So is &ldquo;I bought this and it was not what I expected&rdquo; — that is useful information, and <a href="terms.html#4">refunds</a> go through Apple.</p>
+</div>
+
+<section class="cx-sec" id="download">
+  <h2>1. The model download stalls, fails, or will not start</h2>
+  <p>The one-time download is around 10.4 GB across roughly twenty files. Each is checked against a SHA-256 hash and only moved into place once it verifies, so a corrupted file is never installed — but a broken connection is the most common problem people report.</p>
+  <h3>If it stops partway</h3>
+  <ol class="cx-steps">
+    <li>Press <b>Retry</b>. Files already finished are kept and skipped.</li>
+    <li>Be aware of how resume works: it resumes <em>per file</em>, not per byte. The file that was interrupted restarts from zero, and the largest one is over a gigabyte. On an unreliable connection you may see the same file restart more than once. This is a real shortcoming, and improving it is on the list.</li>
+    <li>Prefer a wired connection or a stable Wi-Fi network for the first install. A hotspot that drops every few minutes may never get past the largest file.</li>
+    <li>If your Mac sleeps, the transfer stops with it. Keep it awake — plugged in, lid open — for the first install.</li>
+  </ol>
+  <h3>If it will not start at all</h3>
+  <ol class="cx-steps">
+    <li>Check that you are online and that another HTTPS site loads.</li>
+    <li>Corporate networks, school networks and some VPNs block large downloads from hosts they do not recognise. Try another network before concluding the app is broken.</li>
+    <li>If it fails on the same file every time, write to us with the file name shown on screen. That tells us whether the problem is your connection or our host.</li>
+  </ol>
+  <p>You can quit the app mid-download and come back to it. Nothing is lost except the file in flight.</p>
+</section>
+
+<section class="cx-sec" id="space">
+  <h2>2. &ldquo;Not enough space&rdquo;</h2>
+  <p>Composa needs the download total plus 2 GB of headroom — about <b>12.4 GB free</b> — and checks before it starts rather than filling your disk and failing near the end. The screen tells you how much more you need.</p>
+  <ol class="cx-steps">
+    <li>Free the space, then reopen the app; the check runs again.</li>
+    <li>The models must live in the app's own container on your startup disk. They cannot be installed to an external drive, because a sandboxed app cannot write model data there.</li>
+    <li>If macOS is reporting &ldquo;purgeable&rdquo; space, it may not be available immediately. Emptying the Trash and restarting is the reliable way to make it real.</li>
+    <li>Once installed, the models are the only large thing Composa keeps. Your songs are small by comparison — a four-minute 24-bit stereo WAV is around 70 MB.</li>
+  </ol>
+</section>
+
+<section class="cx-sec" id="slow">
+  <h2>3. Generation is slow</h2>
+  <p>It is a heavy computation running on your Mac, and it takes minutes rather than seconds. That said, most complaints about speed have one of a small number of causes:</p>
+  <ol class="cx-steps">
+    <li><b>Close the memory hogs first.</b> The engine loads models of several gigabytes in sequence. If your Mac is already swapping — many browser tabs, a virtual machine, Xcode, a video editor — everything slows down disproportionately. Check the Memory Pressure graph in Activity Monitor; if it is yellow or red, that is your answer.</li>
+    <li><b>Length costs time, roughly proportionally.</b> A four-minute song is about four times the work of a one-minute song. When you are exploring prompts, render 30 to 60 seconds and only go long once you like what you hear.</li>
+    <li><b>Versions are sequential.</b> Asking for five versions runs the whole pipeline five times. The first one arrives at the usual speed and lands in your library while the others continue.</li>
+    <li><b>The first render after launch is slower</b> than the ones after it: the weights have to be read from disk. Later renders in the same session start faster.</li>
+    <li><b>Plugged in beats on battery.</b> macOS limits sustained GPU work on battery, and Low Power Mode limits it further.</li>
+    <li><b>Stop actually stops.</b> If you cancel, the computation ends within a step — it does not keep running in the background eating memory.</li>
+  </ol>
+  <p>If a render never finishes at all — progress frozen at the same percentage for many minutes — that is a bug rather than slowness. Tell us your Mac model and how long the song was.</p>
+</section>
+
+<section class="cx-sec" id="nostructure">
+  <h2>4. Songs have no structure, and the vocals are missing</h2>
+  <p>This one has a specific cause and a specific fix. If your renders come out as continuous texture — no intro, no chorus, no arrival, and no singing however you fill the lyrics field — then the planning model is not running, and the engine is falling back to rendering without it.</p>
+  <ol class="cx-steps">
+    <li>Open <b>Settings</b> and check the model status. An incomplete install can look healthy while missing exactly the files the planning stage needs.</li>
+    <li>Check the song itself: Composa records which path each render took, so a song produced without the plan is marked rather than presented as a normal one.</li>
+    <li>The fix is to reinstall the model set: <b>Remove model…</b> in Settings, then install again. It is a large download, which is annoying, but it is reliable.</li>
+    <li>Also confirm you have not left the <b>instrumental</b> switch on, which removes vocals by design.</li>
+  </ol>
+  <p>Background on why the engine behaves this way rather than refusing to render is in <a href="limits.html#noplan">Limits</a>.</p>
+</section>
+
+<section class="cx-sec" id="lyrics">
+  <h2>5. &ldquo;Write lyrics&rdquo; is greyed out</h2>
+  <p>Automatic lyric writing uses Apple Intelligence — the language model built into macOS — and needs all of the following:</p>
+  <ul>
+    <li>macOS 26 or later;</li>
+    <li>a Mac that supports Apple Intelligence;</li>
+    <li>Apple Intelligence turned on in System Settings, and its model finished downloading.</li>
+  </ul>
+  <p>That last point catches people: the switch can be on while the system model is still downloading, and until it has finished, Composa correctly reports the feature as unavailable. Wait and try again.</p>
+  <p>Without it you are not stuck. Type or paste your own lyrics and the song is sung normally, on any supported version of macOS. Leaving the field empty produces an instrumental, and the app says so before you press Create.</p>
+</section>
+
+<section class="cx-sec" id="remove">
+  <h2>6. Removing the model set</h2>
+  <ol class="cx-steps">
+    <li>Open <b>Settings</b> in Composa. It shows how much space the models currently occupy.</li>
+    <li>Choose <b>Remove model…</b> and confirm.</li>
+    <li>The space is freed immediately. <b>Your songs are kept</b> — removing the model does not touch your library.</li>
+  </ol>
+  <p>You can reinstall later from the same screen; it is the same download again. This is the right move if you need the disk back for a while, or if you suspect a damaged install.</p>
+  <p>Deleting the <em>application</em> is different: that removes its whole container, including your songs. Export anything you want to keep before you do that.</p>
+</section>
+
+<section class="cx-sec" id="purchases">
+  <h2>7. Purchases, restoring, and refunds</h2>
+  <ul>
+    <li><b>New Mac, or reinstalled?</b> Open the Pro screen and choose <b>Restore</b>. That re-reads your entitlements from the App Store. There is no account to sign into, because we do not have one.</li>
+    <li><b>Managing or cancelling a subscription:</b> System Settings &rsaquo; [your name] &rsaquo; Media &amp; Purchases &rsaquo; Subscriptions, or <a href="https://apps.apple.com/account/subscriptions">apps.apple.com/account/subscriptions</a>. We cannot cancel it for you; Apple holds the subscription, not us.</li>
+    <li><b>Refunds</b> are Apple's to grant, at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Tell us why as well — we would rather fix the reason than keep the money.</li>
+    <li><b>What Pro changes:</b> the daily limit of three songs is removed, and you can render up to five versions of a song at once. It does not unlock a different or better model. Free and Pro renders come from identical weights.</li>
+  </ul>
+</section>
+
+<section class="cx-sec" id="files">
+  <h2>8. Songs, exports and formats</h2>
+  <ul>
+    <li>Every render is saved as a 24-bit stereo WAV at 48 kHz, mastered — high-passed, gently de-harshed, normalised to &minus;13 LUFS and limited to &minus;1 dBFS.</li>
+    <li>Export offers WAV, AIFF, FLAC, M4A (AAC at 256 kbps) and CAF. The lossless formats keep the original rate and depth.</li>
+    <li>MP3 export is deliberately absent; AAC at 256 kbps is better at the same size and is what M4A gives you.</li>
+    <li>The music is yours to use, including commercially. See <a href="terms.html#2">the terms</a>.</li>
+    <li>Your prompts, lyrics and audio never leave your Mac, so there is nothing for us to recover if you delete a song. Export what matters.</li>
+  </ul>
+</section>
+
+<section class="cx-sec" id="privacy-pointer">
+  <h2>9. Anything not answered here</h2>
+  <p>Write. Genuinely — a question that is not covered on this page is a gap in this page, and answering it is how the page gets better.</p>
+  <div class="cx-contact">
+    <p><a class="cx-mail" href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+    <p>Hugo Moriceau, independent developer. Composa for macOS.</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="cx-foot">
+  <div class="cx-foot-in">
+    <div class="cx-foot-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>Composa for macOS — an offline AI music generator for Apple silicon.</p>
+    <p>© 2026 Hugo Moriceau. Support: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
