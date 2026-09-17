@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What runs where — Composa for macOS</title>
+<meta name="description" content="Composa has one network call: the one-time model download. Every note it generates is computed on your own Mac. Here is the complete inventory of its network use, and how to prove it for yourself in thirty seconds.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/composa-icon.png">
+<link rel="stylesheet" href="composa.css">
+</head>
+<body>
+<a class="cx-skip" href="#main">Skip to content</a>
+
+<header class="cx-top">
+  <div class="cx-top-in">
+    <a class="cx-mark" href="index.html"><img src="assets/composa-icon.png" alt="">Composa</a>
+    <nav class="cx-menu" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html" aria-current="page">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <span class="cx-plat">macOS 14+ · Apple silicon</span>
+  </div>
+</header>
+
+<main id="main" class="cx-page cx-has-rail">
+
+<nav class="cx-rail" aria-label="On this page">
+  <p class="cx-rail-h">On this page</p>
+  <ol>
+    <li><a href="#claim">The claim</a></li>
+    <li><a href="#inventory">Every network call</a></li>
+    <li><a href="#prove">Prove it yourself</a></li>
+    <li><a href="#download">The one download</a></li>
+    <li><a href="#disk">Where things live</a></li>
+    <li><a href="#sandbox">Sandbox and entitlements</a></li>
+    <li><a href="#lyrics">The one other model</a></li>
+  </ol>
+</nav>
+
+<div class="cx-body">
+
+<p class="cx-kicker">Architecture</p>
+<h1 class="cx-title">What runs where</h1>
+<p class="cx-standfirst">Plenty of apps described as &ldquo;AI music generators&rdquo; are a text field and a server bill. Composa is not one of them, and because that is an easy thing to assert and a hard thing to believe, this page sets out exactly what its network use consists of and how you can check the claim without taking anyone's word for it.</p>
+<p class="cx-stamp">Last updated 17 September 2026</p>
+
+<section class="cx-sec" id="claim">
+  <h2>1. The claim, stated precisely</h2>
+  <p>Composa downloads a set of model weights once. After that, every note it produces is computed by your own Mac's GPU and Neural Engine, from weights on your own disk, with no request made to any server — ours or anyone else's. There is no cloud inference. There is no hybrid mode that quietly ships your prompt off when the local path is slow. There is no fallback.</p>
+  <p>That is not a design preference we are announcing; it is a property of the code. The engine is a Swift package that links Apple's MLX framework and nothing else that talks to a network. It contains no HTTP client of any kind.</p>
+</section>
+
+<section class="cx-sec" id="inventory">
+  <h2>2. Every network call the app can make</h2>
+  <p>This is the complete list — not a summary of it. Three of the five are links that open in your browser when you click them.</p>
+  <div class="cx-scroll">
+    <table>
+      <caption>Outbound network use, in full</caption>
+      <thead><tr><th>What</th><th>When</th><th>Where to</th></tr></thead>
+      <tbody>
+        <tr><td>Model manifest and weights</td><td>Once, when you install the model set; again only if you remove it and reinstall</td><td>Our download host, over HTTPS</td></tr>
+        <tr><td>&ldquo;Terms&rdquo; in the paywall</td><td>You click it</td><td>apple.com — Apple's standard licence</td></tr>
+        <tr><td>&ldquo;Privacy&rdquo; in the paywall</td><td>You click it</td><td>This site</td></tr>
+        <tr><td>&ldquo;Redeem a code&rdquo;</td><td>You click it</td><td>apps.apple.com</td></tr>
+        <tr><td>&ldquo;Rate Composa&rdquo;</td><td>You click it</td><td>apps.apple.com</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>There is exactly one place in the entire application where a network session is created, and it is the file that manages the model download. Purchases go through StoreKit, which is Apple's process rather than ours, and returns us a yes or a no.</p>
+  <p>What is not in the list is as important as what is. No analytics. No telemetry, event logging or &ldquo;anonymous usage statistics&rdquo;. No crash reporter. No advertising or attribution SDK. No third-party subscription platform. No embedded web view. No account, no sign-in, no device identifier. None of those libraries are linked, so none of them can be switched on later without an app update you would see.</p>
+  <div class="cx-note">
+    <p class="cx-note-h">One honest footnote</p>
+    <p>The download host can be overridden by a developer-defaults key, which exists so a staging build can be pointed at a test server. It defaults to our production host, it is not reachable from any user interface, and it changes only where the <em>weights</em> come from — there is no code path that sends a prompt anywhere, whatever it is set to.</p>
+  </div>
+</section>
+
+<section class="cx-sec" id="prove">
+  <h2>3. How to prove it in thirty seconds</h2>
+  <p>You do not need to read our code. Do this instead:</p>
+  <ol class="cx-steps">
+    <li>Install the model set once, while online.</li>
+    <li>Turn Wi-Fi off. Unplug Ethernet too, if you use it. Enable Airplane Mode if you like being thorough.</li>
+    <li>Write a prompt and generate a song.</li>
+  </ol>
+  <p>It works, at full quality, at the same speed. That is the whole test, and it is the one we would run on someone else's app.</p>
+  <p>If you want the stronger version: open <b>Activity Monitor &rsaquo; Network</b>, sort by bytes sent, and watch Composa while a render runs. The figure does not move. macOS itself will also tell you — Composa requests the outbound-network entitlement for the download and nothing else, and a sandboxed app cannot exceed what it declared.</p>
+</section>
+
+<section class="cx-sec" id="download">
+  <h2>4. The one download, in detail</h2>
+  <p>On first use Composa fetches a manifest listing every weight file with its size and its SHA-256 hash, then downloads the files one by one over HTTPS, verifies each hash, and only then moves the file into place. A file that fails verification is discarded rather than installed.</p>
+  <div class="cx-ledger">
+    <div><dt>Size</dt><dd>Around 10.4 GB for the current full-precision set. The app reads the exact figure from the manifest and shows it to you, along with the free space required, <em>before</em> it starts — it does not guess.</dd></div>
+    <div><dt>Free space needed</dt><dd>The download total plus 2 GB of headroom, so roughly 12.4 GB free. Composa checks before starting and refuses rather than filling your disk and failing at 94%.</dd></div>
+    <div><dt>Resuming</dt><dd>Per file. Completed files are kept and skipped on the next attempt, so a failed install picks up where it stopped — but it restarts the file it died on from the beginning, and the largest single file is over a gigabyte. Byte-level resume is not implemented yet. On a flaky connection this is the part you will notice.</dd></div>
+    <div><dt>Repeat downloads</dt><dd>None. The weights are not re-validated against a server, not licence-checked, and not expired. Once installed they are yours until you remove them.</dd></div>
+    <div><dt>Identifiers</dt><dd>None attached. The request carries no account, no device id and no token, because there is nothing to attach one to.</dd></div>
+    </div>
+</section>
+
+<section class="cx-sec" id="disk">
+  <h2>5. Where things live on your Mac</h2>
+  <p>Composa is sandboxed, so everything it writes is inside its own container:</p>
+  <div class="cx-ledger">
+    <div><dt>Model weights</dt><dd><span class="cx-lit">Application&nbsp;Support/Composa/models</span> — the large one. Removable at any time from Settings.</dd></div>
+    <div><dt>Your songs</dt><dd>One 24-bit WAV per render, in the app's Library folder, plus a small JSON catalogue of titles, prompts and settings.</dd></div>
+    <div><dt>Exports</dt><dd>Wherever you choose to save them. Composa asks for a location and holds no other file access.</dd></div>
+  </div>
+  <p>Deleting the model set frees the space and keeps your songs. Deleting the app removes everything in the container, including your songs, so export anything you want to keep first.</p>
+</section>
+
+<section class="cx-sec" id="sandbox">
+  <h2>6. Sandbox and entitlements</h2>
+  <p>Composa runs inside the App Sandbox and declares three capabilities, which is the complete set:</p>
+  <ul>
+    <li><b>Outbound network client</b> — for the model download, and for opening the four links above.</li>
+    <li><b>User-selected files, read and write</b> — so &ldquo;Export&rdquo; can write where you point it.</li>
+    <li>&hellip;and that is all. No microphone, no camera, no contacts, no calendar, no location, no Bluetooth, no access to your music library, no incoming connections, no ability to read files you have not chosen.</li>
+  </ul>
+  <p>An app cannot use a capability it has not declared, and the declarations are visible to anyone who inspects the bundle. This list is enforced by macOS, not by our good intentions.</p>
+</section>
+
+<section class="cx-sec" id="lyrics">
+  <h2>7. The one other model, and why it is Apple's</h2>
+  <p>If you leave the lyrics field empty and do not ask for an instrumental, Composa writes lyrics for you using <b>Apple Intelligence</b> — the on-device language model built into macOS, through the FoundationModels framework. That is also local: nothing leaves your Mac, and it is not a separate download, because the model is already part of the operating system.</p>
+  <p>It requires macOS 26 with Apple Intelligence enabled, which is a real limitation and not one we can work around. When it is unavailable, Composa does not substitute a placeholder or quietly invent filler words: it renders an instrumental instead, and the interface says so before you press the button. Typing your own lyrics is unaffected and works on every supported version of macOS.</p>
+  <p class="cx-stamp"><a href="limits.html">Next: what Composa cannot do &rsaquo;</a></p>
+</section>
+
+</div>
+</main>
+
+<footer class="cx-foot">
+  <div class="cx-foot-in">
+    <div class="cx-foot-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>Composa for macOS — an offline AI music generator for Apple silicon.</p>
+    <p>© 2026 Hugo Moriceau. Support: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
