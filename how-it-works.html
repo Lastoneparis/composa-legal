@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How generation works — Composa for macOS</title>
+<meta name="description" content="The five stages Composa runs on your Mac to turn a sentence into a stereo song: a 1.7B audio-code language model, FSQ dequantisation, a text and lyric conditioner, a flow-matching diffusion transformer, and an Oobleck VAE decoding to 48 kHz.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/composa-icon.png">
+<link rel="stylesheet" href="composa.css">
+</head>
+<body>
+<a class="cx-skip" href="#main">Skip to content</a>
+
+<header class="cx-top">
+  <div class="cx-top-in">
+    <a class="cx-mark" href="index.html"><img src="assets/composa-icon.png" alt="">Composa</a>
+    <nav class="cx-menu" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html" aria-current="page">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <span class="cx-plat">macOS 14+ · Apple silicon</span>
+  </div>
+</header>
+
+<main id="main" class="cx-page cx-has-rail">
+
+<nav class="cx-rail" aria-label="On this page">
+  <p class="cx-rail-h">On this page</p>
+  <ol>
+    <li><a href="#shape">The shape of a render</a></li>
+    <li><a href="#plan">The 5 Hz plan</a></li>
+    <li><a href="#fsq">Codes back into signal</a></li>
+    <li><a href="#cond">Reading the prompt</a></li>
+    <li><a href="#dit">Sampling the song</a></li>
+    <li><a href="#vae">Decoding to audio</a></li>
+    <li><a href="#master">Mastering</a></li>
+    <li><a href="#memory">Memory discipline</a></li>
+    <li><a href="#seed">Seeds and repeatability</a></li>
+  </ol>
+</nav>
+
+<div class="cx-body">
+
+<p class="cx-kicker">Engineering</p>
+<h1 class="cx-title">How a sentence becomes a song</h1>
+<p class="cx-standfirst">Composa's engine is one Swift package built on MLX, Apple's array framework for Apple silicon. There is no Python, no subprocess and no server: five models are loaded into the app's own address space, run in sequence, and freed. This page describes that sequence as it is actually implemented, at the level of detail you would want if you were deciding whether to trust it.</p>
+<p class="cx-stamp">Engine notes · last updated 17 September 2026</p>
+
+<section class="cx-sec" id="shape">
+  <h2>1. The shape of a render</h2>
+  <p>You type a sentence — <i>&ldquo;slow synthwave, analogue pads, night drive&rdquo;</i> — and optionally some lyrics. Composa turns that into a stereo waveform at 48 kHz in five stages. The unit that ties them together is the <b>latent frame</b>: one frame is 1920 audio samples, so at 48 kHz there are exactly 25 of them per second. A 90-second song is 2250 latent frames, each a 64-dimensional vector, and every stage below is measured in those frames.</p>
+
+  <figure class="cx-figure">
+    <svg viewBox="0 0 700 176" role="img" aria-labelledby="pipe-title">
+      <title id="pipe-title">Diagram: prompt and lyrics enter a 1.7 billion parameter language model, which emits audio codes at 5 Hz. Those are dequantised to 25 Hz hints. Separately the prompt and lyrics go through a conditioner. Both feed a diffusion transformer, whose latent is decoded by a VAE into 48 kHz stereo audio, then mastered.</title>
+      <defs>
+        <marker id="cxArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+        </marker>
+        <style>
+          .cxbx { fill: none; stroke: currentColor; stroke-width: 1; opacity: .55; }
+          .cxfill { fill: currentColor; opacity: .05; }
+          .cxt { font: 600 11px -apple-system, BlinkMacSystemFont, sans-serif; fill: currentColor; }
+          .cxs { font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: currentColor; opacity: .62; }
+          .cxln { stroke: currentColor; stroke-width: 1; opacity: .5; fill: none; }
+        </style>
+      </defs>
+
+      <rect class="cxfill" x="1"  y="56" width="96" height="40" rx="6"/>
+      <rect class="cxbx"   x="1"  y="56" width="96" height="40" rx="6"/>
+      <text class="cxt" x="16" y="73">Prompt</text>
+      <text class="cxt" x="16" y="88">+ lyrics</text>
+
+      <rect class="cxfill" x="137" y="8"  width="122" height="46" rx="6"/>
+      <rect class="cxbx"   x="137" y="8"  width="122" height="46" rx="6"/>
+      <text class="cxt" x="150" y="27">1.7B audio LM</text>
+      <text class="cxs" x="150" y="43">5 Hz codes</text>
+
+      <rect class="cxfill" x="137" y="98" width="122" height="46" rx="6"/>
+      <rect class="cxbx"   x="137" y="98" width="122" height="46" rx="6"/>
+      <text class="cxt" x="150" y="117">Conditioner</text>
+      <text class="cxs" x="150" y="133">Qwen3 0.6B</text>
+
+      <rect class="cxfill" x="299" y="8"  width="112" height="46" rx="6"/>
+      <rect class="cxbx"   x="299" y="8"  width="112" height="46" rx="6"/>
+      <text class="cxt" x="312" y="27">FSQ + detok</text>
+      <text class="cxs" x="312" y="43">25 Hz hints</text>
+
+      <rect class="cxfill" x="451" y="52" width="112" height="48" rx="6"/>
+      <rect class="cxbx"   x="451" y="52" width="112" height="48" rx="6"/>
+      <text class="cxt" x="464" y="72">DiT sampler</text>
+      <text class="cxs" x="464" y="88">8 Euler steps</text>
+
+      <rect class="cxfill" x="603" y="52" width="94" height="48" rx="6"/>
+      <rect class="cxbx"   x="603" y="52" width="94" height="48" rx="6"/>
+      <text class="cxt" x="616" y="72">VAE</text>
+      <text class="cxs" x="616" y="88">48 kHz</text>
+
+      <path class="cxln" marker-end="url(#cxArrow)" d="M97 70 C 116 70 116 31 135 31"/>
+      <path class="cxln" marker-end="url(#cxArrow)" d="M97 82 C 116 82 116 121 135 121"/>
+      <path class="cxln" marker-end="url(#cxArrow)" d="M259 31 H 296"/>
+      <path class="cxln" marker-end="url(#cxArrow)" d="M411 31 C 432 31 432 66 449 66"/>
+      <path class="cxln" marker-end="url(#cxArrow)" d="M259 121 C 432 121 432 88 449 88"/>
+      <path class="cxln" marker-end="url(#cxArrow)" d="M563 76 H 600"/>
+      <text class="cxs" x="300" y="166">src_latents [1, T, 64]</text>
+      <text class="cxs" x="452" y="166">latent [1, T, 64]</text>
+      <text class="cxs" x="604" y="166">stereo float</text>
+    </svg>
+    <figcaption class="cx-caption">The two paths out of your text. The upper one plans the song; the lower one describes it. They meet at the diffusion transformer.</figcaption>
+  </figure>
+
+  <p>Stages one and two are what most on-device music generators leave out, and they are the difference between a song and a texture. It is worth being specific about them.</p>
+</section>
+
+<section class="cx-sec" id="plan">
+  <h2>2. The 5 Hz plan — a language model that writes audio</h2>
+  <p>The first model to run is a 1.7-billion-parameter causal language model with the Qwen3 architecture: 28 layers, hidden size 2048, grouped-query attention with 16 query heads over 8 key/value heads, head dimension 128, and tied input/output embeddings. Its vocabulary is 217,204 tokens, and that number is the interesting part. The first 151,669 entries are ordinary text. Everything above that index is an <b>audio code</b> — 65,535 tokens that do not spell anything, and instead name a point in a learned space of musical sound.</p>
+  <p>Composa hands it a chat-formatted prompt containing your caption and your lyrics, and lets it generate. The model reasons briefly in text first, then starts emitting audio codes at five per second of song. The engine asks for <span class="cx-lit">max(8, seconds &times; 5)</span> codes and gives it a budget of that plus 512 tokens to cover the written preamble, stopping the moment enough codes have landed. Sampling is greedy — temperature zero — so the plan is a deterministic function of the prompt and the seed rather than a second source of randomness on top of the diffusion stage.</p>
+  <p>This is the stage that decides that there is an intro, that the chorus arrives at 0:42 and comes back, and that a voice sings the words you wrote. It runs <em>first</em> and is unloaded before anything else is loaded, because at 1.7B parameters it is the largest single model in the set.</p>
+  <div class="cx-note">
+    <p class="cx-note-h">What happens when it is missing</p>
+    <p>If the plan model or its two support files are not installed, the engine does not fail. It substitutes a learned <b>silence latent</b> and renders anyway — which produces a structureless instrumental bed, not a song. Because that failure is silent by nature, the app records which of the two paths a render took, and reports it rather than passing the result off as a normal one. See <a href="limits.html#noplan">Limits</a>.</p>
+  </div>
+</section>
+
+<section class="cx-sec" id="fsq">
+  <h2>3. Turning codes back into something continuous</h2>
+  <p>An audio code is an integer. To be of any use to the next stage it has to become a vector, and that conversion is arithmetic rather than a lookup table. Composa uses <b>finite scalar quantisation</b> with levels <span class="cx-lit">[8, 8, 8, 5, 5, 5]</span> and the matching basis <span class="cx-lit">[1, 8, 64, 512, 2560, 12800]</span>. Each code is decomposed into six digits in that mixed radix; each digit is mapped symmetrically into <span class="cx-lit">[-1, 1]</span>; the resulting six numbers pass through one learned linear projection into 2048 dimensions. There is no learned codebook to look up — <span class="cx-num">8&times;8&times;8&times;5&times;5&times;5 = 64,000</span> of the 65,535 code values are simply addresses in a grid.</p>
+  <p>A small detokeniser network then converts each 5 Hz vector into five 64-dimensional frames, giving hints at 25 Hz — one per latent frame, exactly the rate the next stage consumes. If the plan is shorter than the song you asked for, it is tiled; if longer, it is cropped.</p>
+  <p class="cx-shape">[1, n] codes → [1, n, 2048] quantised → [1, n&times;5, 64] hints @ 25 Hz</p>
+</section>
+
+<section class="cx-sec" id="cond">
+  <h2>4. Reading the prompt: three encoders, one sequence</h2>
+  <p>In parallel with the plan, your text is turned into the conditioning the diffusion model attends to. Three encoders contribute:</p>
+  <div class="cx-ledger">
+    <div><dt>Caption</dt><dd>A full forward pass through Qwen3-Embedding-0.6B — 28 layers, hidden size 1024 — then a linear projection to 2048. This is what carries genre, instrumentation, mood and production style.</dd></div>
+    <div><dt>Lyrics</dt><dd>Token embeddings only, with no transformer layers, fed into a dedicated lyric encoder. Lyrics are treated as a phonetic sequence to be sung in order, not as prose to be understood.</dd></div>
+    <div><dt>Timbre</dt><dd>A timbre encoder run over the learned silence latent, producing a single token that sets the voice and overall colour.</dd></div>
+  </div>
+  <p>The three are packed into one sequence — lyric and timbre first, caption after — with valid tokens moved to the front so that padding never sits in the middle of what the model attends to. The result is a <span class="cx-lit">[1, L, 2048]</span> encoder state.</p>
+  <p>One detail here was a real bug worth naming: the timbre encoder must be shown the learned silence latent, not an array of zeros. Zeros are not &ldquo;nothing&rdquo; to a model trained on a specific representation of silence; they are a strange input that quietly degrades the render.</p>
+</section>
+
+<section class="cx-sec" id="dit">
+  <h2>5. Sampling the song</h2>
+  <p>The generator proper is a diffusion transformer: 24 layers, hidden size 2048, 16 query heads over 8 key/value heads, alternating between sliding-window and full attention layer by layer. It is not trained to predict audio; it is trained to predict a <b>velocity</b> — the direction in which a noisy latent should move to become less noisy. Composa integrates that velocity field with a plain Euler ODE solver:</p>
+  <p class="cx-shape">x&#8348; ← noise;&nbsp;&nbsp; for each t: v = DiT(x&#8348;, t, conditioning);&nbsp; x&#8348; ← x&#8348; − v&middot;dt</p>
+  <p>Eight steps by default. The timestep schedule is compressed towards the noisy end by a shift factor of 3.0, which spends more of a small step budget where the structure of the piece is decided. The DiT receives, as context, the 25 Hz hints from stage two concatenated with a mask channel — <span class="cx-lit">[1, T, 128]</span> — so the plan is present at every step rather than only at the start.</p>
+  <h3>Guidance</h3>
+  <p>Without classifier-free guidance a diffusion model follows a prompt only loosely, so each step is run twice: once with your conditioning and once with a learned unconditional embedding. The two are combined with <b>adaptive projected guidance</b> at a scale of 7.0 — the difference between the conditional and unconditional velocity is accumulated as momentum across steps, clamped when its norm exceeds 2.5, and only the component orthogonal to the conditional prediction is amplified. Amplifying the parallel component is what makes over-guided diffusion output sound brittle and over-saturated; projecting it out is what keeps guidance strong without that cost.</p>
+  <p>The two passes are run separately rather than as one doubled batch. The result is identical and the peak memory is halved, which is the difference between rendering and not rendering on a 16 GB Mac.</p>
+  <h3>Stopping</h3>
+  <p>Cancellation is checked inside the sampler loop, before each step. That sounds obvious and was not always true: an earlier build let Stop update the task record while the loop kept running a multi-gigabyte model to completion, and re-enabled the Create button, so a second render could start on top of the first. That is the path to an out-of-memory crash, and it is why the check lives where it does.</p>
+</section>
+
+<section class="cx-sec" id="vae">
+  <h2>6. Decoding to audio</h2>
+  <p>The denoised latent is still 64 numbers per 1/25th of a second. Turning it into sound is the job of an Oobleck variational autoencoder — the decoder from the Stable Audio family, ported to MLX. Only the decode path ships; the app never needs to encode audio.</p>
+  <p>The decoder is five upsampling stages, each a Snake activation followed by a transposed convolution and three dilated residual units at dilations 1, 3 and 9. The strides multiply to 1920, which is exactly the hop length, and the final convolution produces two channels. 25 frames per second in, 48,000 stereo samples per second out.</p>
+  <p>Long songs are decoded in overlapping tiles: a window of latent frames is decoded, the overlap belonging to its neighbours is trimmed off, and the cores are concatenated. This is sample-exact — there is no cross-fade, so there is no seam to hear — and it holds peak memory flat regardless of song length. The MLX buffer cache is cleared every four tiles.</p>
+</section>
+
+<section class="cx-sec" id="master">
+  <h2>7. Mastering</h2>
+  <p>Raw decoder output is quiet and a little harsh. Composa finishes every render with a small mastering chain ported from the reference Python implementation and verified against its output:</p>
+  <ul>
+    <li>a 30 Hz high-pass, to remove rumble the decoder occasionally produces;</li>
+    <li>two high-shelf cuts — &minus;4 dB above 3.5 kHz and &minus;3 dB above 9 kHz — which is where diffusion artefacts congregate;</li>
+    <li>loudness normalisation to &minus;13 LUFS;</li>
+    <li>a soft-knee limiter with a &minus;1 dBFS ceiling.</li>
+  </ul>
+  <p>Skipping this step was a real regression once: renders that were technically correct sounded thin and unpleasant next to the same latent mastered properly.</p>
+</section>
+
+<section class="cx-sec" id="memory">
+  <h2>8. Why the stages are strictly sequential</h2>
+  <p>Loaded all at once, these models do not fit comfortably on a 16 GB Mac. So the engine never holds two large ones at the same time. The plan model loads, runs, and is released before the conditioner is constructed; the conditioner is scoped so it is gone before the diffusion transformer loads; the transformer is released before the VAE decodes. Each boundary is a Swift scope, and each one is deliberate.</p>
+  <p>Weights are loaded at full precision where precision matters. If both a 16-bit and a 4-bit file are present for the diffusion transformer, the 16-bit one is used: 4-bit rounding error is small per step but compounds across the diffusion trajectory, and it is audible. 4-bit is a fallback for memory-constrained installs, not the default.</p>
+</section>
+
+<section class="cx-sec" id="seed">
+  <h2>9. Seeds, versions and repeatability</h2>
+  <p>Every render starts from a seeded pseudo-random latent. Give the same seed, the same prompt and the same settings and you get the same song back — the sampler is deterministic and the plan model runs at temperature zero. Leave the seed at zero and Composa draws a fresh one per render, which is what &ldquo;surprise me&rdquo; means.</p>
+  <p>Asking for several versions of one song does not run the model in parallel. It runs the whole pipeline again per version with the seed offset by one each time, and each version lands in your library the moment it finishes, so you can listen to the first while the rest are still rendering.</p>
+  <p class="cx-stamp"><a href="on-your-mac.html">Next: what runs where, and how to prove it &rsaquo;</a></p>
+</section>
+
+</div>
+</main>
+
+<footer class="cx-foot">
+  <div class="cx-foot-in">
+    <div class="cx-foot-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>Composa for macOS — an offline AI music generator for Apple silicon.</p>
+    <p>© 2026 Hugo Moriceau. Support: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
