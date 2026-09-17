@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Composa cannot do — Composa for macOS</title>
+<meta name="description" content="No stems. No editing a track you already have. No repaint, no extend, no cover from audio. The honest list of Composa's limits, why each one exists, and which of them we intend to fix.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/composa-icon.png">
+<link rel="stylesheet" href="composa.css">
+</head>
+<body>
+<a class="cx-skip" href="#main">Skip to content</a>
+
+<header class="cx-top">
+  <div class="cx-top-in">
+    <a class="cx-mark" href="index.html"><img src="assets/composa-icon.png" alt="">Composa</a>
+    <nav class="cx-menu" aria-label="Sections">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html" aria-current="page">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <span class="cx-plat">macOS 14+ · Apple silicon</span>
+  </div>
+</header>
+
+<main id="main" class="cx-page cx-has-rail">
+
+<nav class="cx-rail" aria-label="On this page">
+  <p class="cx-rail-h">On this page</p>
+  <ol>
+    <li><a href="#cannot">The list</a></li>
+    <li><a href="#stems">No stems</a></li>
+    <li><a href="#audio">No audio input</a></li>
+    <li><a href="#noplan">Renders without a plan</a></li>
+    <li><a href="#lyrics">Lyrics and Apple Intelligence</a></li>
+    <li><a href="#cost">What it costs your Mac</a></li>
+    <li><a href="#quality">Where the output falls short</a></li>
+    <li><a href="#fix">What we intend to fix</a></li>
+  </ol>
+</nav>
+
+<div class="cx-body">
+
+<p class="cx-kicker">Read this before buying</p>
+<h1 class="cx-title">What Composa cannot do</h1>
+<p class="cx-standfirst">A music generator is easy to demonstrate and hard to live with, because the gap between the good render and the average one is where the disappointment lives. This page is the list of things Composa will not do for you. If one of them is the thing you need, it is better that you find out here than after the download.</p>
+<p class="cx-stamp">Last updated 17 September 2026</p>
+
+<section class="cx-sec" id="cannot">
+  <h2>1. The short version</h2>
+  <ul class="cx-cannot">
+    <li><b>It cannot give you stems.</b> A render is a finished stereo mix. There is no way to get the drums, bass or vocal out separately.</li>
+    <li><b>It cannot take audio in.</b> No cover version of a track you own, no repainting a section you dislike, no extending a song past its end, no cloning a voice from a recording.</li>
+    <li><b>It cannot edit what it already made.</b> Changing anything means rendering again from a new seed. There is no timeline, no arrangement view and no undo of a musical decision.</li>
+    <li><b>It cannot be steered precisely.</b> You write a sentence. You do not write a chord chart, and there is no way to say &ldquo;the same song but the bridge is four bars longer&rdquo;.</li>
+    <li><b>It cannot run on an Intel Mac.</b> The engine is built on Apple's MLX and needs Apple silicon.</li>
+    <li><b>It cannot write lyrics without Apple Intelligence</b> on macOS 26. Without it, you type the words yourself or you get an instrumental.</li>
+    <li><b>It cannot produce a song longer than four minutes</b> in one render, and cannot join two renders together.</li>
+    <li><b>It cannot guarantee a good result from a good prompt.</b> Some renders are simply bad, and the only remedy is another seed.</li>
+  </ul>
+  <p>The rest of this page explains why, because &ldquo;not supported&rdquo; is less useful than a reason.</p>
+</section>
+
+<section class="cx-sec" id="stems">
+  <h2>2. No stems, and not soon</h2>
+  <p>The model does not produce a drum track, a bass track and a vocal track and sum them. It produces one latent sequence that decodes directly to a stereo mix, and the instruments were never separate at any point in the pipeline. There is nothing to export.</p>
+  <p>A separate source-separation model could be run over the output to split it after the fact. That is a genuinely different product with its own large download, its own quality ceiling and its own artefacts, and shipping it as a &ldquo;stems&rdquo; feature would imply a fidelity it cannot deliver. So Composa does not offer it, rather than offering a bad version of it.</p>
+  <p>If you need separated parts to work with, a digital audio workstation with a dedicated separation tool will serve you better than any generator will.</p>
+</section>
+
+<section class="cx-sec" id="audio">
+  <h2>3. Audio in is not implemented — deliberately</h2>
+  <p>The model family Composa is built on does support audio-conditioned tasks: generating a cover from source audio, repainting a chosen time range, extending a tail, retaking a section. Those tasks all need the <b>encoder</b> half of the autoencoder — the path that turns a waveform into latents. Composa ships only the decoder.</p>
+  <p>That was a choice. Shipping the encoder would have roughly doubled the download for features that behave unpredictably on arbitrary user audio, and the alternative — offering the buttons and quietly performing an ordinary text-to-music render behind them — is worse than not offering them. The application's own source comment on this is blunt: they are &ldquo;deliberately not offered rather than quietly falling back to an ordinary render&rdquo;.</p>
+  <p>Two things that <em>are</em> offered, and are sometimes mistaken for audio editing: <b>New style</b> re-renders your lyrics under a different description, and <b>New lyrics</b> re-renders your description with different words. Both are fresh generations from text. Neither listens to the song you had.</p>
+</section>
+
+<section class="cx-sec" id="noplan">
+  <h2>4. What a render looks like without its plan</h2>
+  <p>The 5 Hz planning model described in <a href="how-it-works.html#plan">How generation works</a> is the single largest file in the download and the one that supplies structure and singing. If it is missing or fails to load, the engine does not stop — it substitutes a learned silence latent and renders anyway.</p>
+  <div class="cx-flag-box">
+    <p class="cx-note-h">The failure to watch for</p>
+    <p>A render without the plan is not a slightly worse song. It is a <b>structureless instrumental bed</b>: texture with no intro, no chorus, no arrival, and no vocal, regardless of the lyrics you wrote. It is the single most disappointing thing the engine can hand you, and it can happen with an incomplete install that otherwise looks fine.</p>
+  </div>
+  <p>Because a soft failure that produces plausible-sounding output is the hardest kind to notice, Composa records which of the two paths each render took and reports it on the song, rather than presenting both as the same thing. If you are getting beds instead of songs, that is the first place to look — and the fix is in <a href="support.html#nostructure">Support</a>.</p>
+</section>
+
+<section class="cx-sec" id="lyrics">
+  <h2>5. Lyrics: two separate limits</h2>
+  <p><b>Writing them</b> needs Apple Intelligence, which needs macOS 26 on a supported Mac with the feature switched on. Composa checks for it properly — not just the OS version, but whether the system model is actually available — and when it is not, it renders an instrumental and tells you that is what it is doing. It never sings a placeholder.</p>
+  <p><b>Singing them</b> is a limit of the music model itself, and it applies whoever wrote the words. Vocals are synthesised, not recorded. Diction varies between renders; some lines come out clear, some come out as a convincing impression of a singer whose words you cannot quite make out. Long words, dense syllable counts and languages other than English all make this worse. If intelligibility matters, keep lines short — four to eight words — and expect to render more than once.</p>
+  <p>Section tags such as <span class="cx-lit">[Verse]</span> and <span class="cx-lit">[Chorus]</span> in the lyrics do influence the arrangement, and are worth using. They are a hint, not an instruction.</p>
+</section>
+
+<section class="cx-sec" id="cost">
+  <h2>6. What it costs your Mac</h2>
+  <div class="cx-ledger">
+    <div><dt>Download</dt><dd>Around 10.4 GB, once. The exact figure is shown before it starts.</dd></div>
+    <div><dt>Free space to install</dt><dd>About 12.4 GB — the download plus 2 GB of headroom.</dd></div>
+    <div><dt>Machine</dt><dd>Apple silicon. macOS 14 or later for the app; macOS 26 additionally for written lyrics.</dd></div>
+    <div><dt>Memory</dt><dd>Rendering loads multi-gigabyte models. The engine goes to some trouble to hold only one at a time, but a Mac with 8 GB of unified memory and a full session of other work open will struggle. 16 GB is comfortable.</dd></div>
+    <div><dt>Time</dt><dd>Minutes, not seconds, and longer on a base-model Mac or for a longer song. It is a genuinely heavy computation and there is no server to hide it on.</dd></div>
+  </div>
+  <p>We do not publish a seconds-per-song figure, because the honest answer varies by a factor of several across the Macs this runs on, and a single number would be marketing rather than information.</p>
+</section>
+
+<section class="cx-sec" id="quality">
+  <h2>7. Where the output falls short</h2>
+  <p>Held against the large hosted generators, and judged fairly:</p>
+  <ul>
+    <li><b>Vocal clarity</b> is the biggest gap, and the one you will hear first.</li>
+    <li><b>Long-range structure</b> is decent at 60 seconds and weaker at four minutes; late sections wander more than early ones.</li>
+    <li><b>Mix quality</b> is good after mastering but not mastered-by-a-person good. Cymbals and sibilance are where diffusion artefacts show.</li>
+    <li><b>Prompt adherence</b> is strong for genre, mood and instrumentation; weak for anything that requires counting — bars, repeats, tempo changes at a specific moment.</li>
+    <li><b>Variance between seeds is large.</b> Rendering several versions of the same prompt is not a gimmick; it is how the tool is meant to be used.</li>
+  </ul>
+  <p>Eight diffusion steps is a deliberate choice for a machine that is also running your desktop. More steps would buy some fidelity at a real cost in time, and the setting is not exposed, so what you hear is what the engine considers a fair trade.</p>
+</section>
+
+<section class="cx-sec" id="fix">
+  <h2>8. What we intend to fix, and what we do not</h2>
+  <p>Honest about the roadmap too, which means no dates:</p>
+  <div class="cx-scroll">
+    <table>
+      <caption>Known gaps and their status</caption>
+      <thead><tr><th>Gap</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Byte-level resume for the model download</td><td>Intended. The groundwork is understood; it is not written.</td></tr>
+        <tr><td>Vocal intelligibility</td><td>Bounded by the model, not by the app. Improves when the underlying weights improve.</td></tr>
+        <tr><td>Audio input (cover, repaint, extend)</td><td>Needs the encoder path and a larger download. Under consideration, not promised.</td></tr>
+        <tr><td>Stems</td><td>Not planned.</td></tr>
+        <tr><td>Intel Mac support</td><td>Not possible. MLX targets Apple silicon.</td></tr>
+        <tr><td>Songs longer than four minutes</td><td>Not planned. Coherence degrades faster than the length helps.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>If something here is a dealbreaker, say so — <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a>. Knowing which limit costs us the most users is the most useful thing anyone sends us.</p>
+</section>
+
+</div>
+</main>
+
+<footer class="cx-foot">
+  <div class="cx-foot-in">
+    <div class="cx-foot-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>Composa for macOS — an offline AI music generator for Apple silicon.</p>
+    <p>© 2026 Hugo Moriceau. Support: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
