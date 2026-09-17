@@ -1,65 +1,153 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Composa — Privacy Policy</title>
-<style>
-:root { color-scheme: light dark; }
-* { box-sizing: border-box; }
-body { background:#0b0b0d; color:#e9e9ee; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; margin:0; }
-main { max-width:680px; margin:0 auto; padding:60px 24px 80px; line-height:1.65; }
-h1 { font-size:28px; margin-bottom:4px; }
-h2 { font-size:19px; margin-top:40px; color:#9db4ff; }
-.sub { color:#9a9aa6; font-size:14px; margin-top:0; }
-code { background:#1a1a20; padding:2px 6px; border-radius:4px; font-size:13px; }
-a { color:#9db4ff; }
-ul { padding-left:20px; }
-</style></head><body><main>
-<h1>Composa — Privacy Policy</h1>
-<p class="sub">Last updated 27 August 2026</p>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Composa — an AI music generator that runs entirely on your Mac</title>
+<meta name="description" content="Composa writes and renders complete songs on Apple silicon: a 1.7B planning model, a diffusion transformer and a 48 kHz decoder, all running locally. One download, then no network at all. No stems, no audio input — here is exactly what it does and does not do.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/composa-icon.png">
+<link rel="stylesheet" href="composa.css">
+</head>
+<body>
+<a class="cx-skip" href="#main">Skip to content</a>
 
-<p><strong>Composa generates music entirely on your Mac.</strong> There is no account,
-no sign-in, and nothing you type or create is uploaded to us or to anyone else.</p>
+<header class="cx-top">
+  <div class="cx-top-in">
+    <a class="cx-mark" href="index.html"><img src="assets/composa-icon.png" alt="">Composa</a>
+    <nav class="cx-menu" aria-label="Sections">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <span class="cx-plat">macOS 14+ · Apple silicon</span>
+  </div>
+</header>
 
-<h2>What we collect</h2>
-<p><strong>Nothing.</strong> Composa contains no analytics, no telemetry, no advertising
-SDK and no crash-reporting service. We operate no server that receives your data, and
-the app has no code that uploads your content.</p>
+<main id="main" class="cx-page cx-has-rail">
 
-<h2>What stays on your Mac</h2>
-<ul>
-<li>Your prompts, lyrics and song titles</li>
-<li>Every track you generate, and its settings (seed, duration, style)</li>
-<li>The AI model files the app downloads once (see below)</li>
-</ul>
-<p>These are stored in your user Library folder and are never transmitted. Deleting the
-app's data removes them. Songs you export go only where you choose to save them.</p>
+<nav class="cx-rail" aria-label="On this page">
+  <p class="cx-rail-h">On this page</p>
+  <ol>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#cannot">What it will not do</a></li>
+    <li><a href="#session">A session</a></li>
+    <li><a href="#engine">The engine, briefly</a></li>
+    <li><a href="#offline">Why offline matters</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#price">Free and Pro</a></li>
+    <li><a href="#deeper">Read further</a></li>
+  </ol>
+</nav>
 
-<h2>Network use</h2>
-<p>Composa makes network requests for exactly one purpose: on first launch it downloads
-the AI model weights it needs to generate music, over HTTPS, from
-<code>composa.213-199-60-210.sslip.io</code>. Those are ordinary file downloads. We do not
-attach an identifier to them, and we do not build a profile from them. Standard web-server
-logs (IP address, file requested, timestamp) may be produced by the hosting server, as with
-any download; they are not linked to you or used for tracking.</p>
-<p>After the models are downloaded, Composa generates music with no network connection
-at all.</p>
+<div class="cx-body">
 
-<h2>Purchases</h2>
-<p>Purchases are handled by Apple through the App Store. Apple processes the payment; we
-never see or receive your card details, billing address or Apple Account. We receive only
-Apple's anonymous confirmation that a purchase is valid.</p>
+<p class="cx-kicker">Composa for macOS</p>
+<h1 class="cx-title">A complete song, written and rendered on your own Mac</h1>
+<p class="cx-standfirst">You describe a piece of music in a sentence. Composa plans it, writes lyrics if you want them, sings them, and hands you a mastered stereo track at 48 kHz. Five models do that work, and all five run on your machine. After one download the app never needs the network again — not to generate, not to check a licence, not to phone anything home.</p>
+<p class="cx-stamp">Version 1.0 · macOS 14 or later · Apple silicon</p>
 
-<h2>Children</h2>
-<p>Composa is rated 4+ and collects no personal data from anyone, including children.</p>
+<section class="cx-sec" id="what">
+  <h2>1. What Composa is</h2>
+  <p>It is a desktop application for making music from a text description, aimed at people who want a finished piece of music rather than a toolkit for producing one — a bed for a video, a demo of an idea, something to write over, or the simple pleasure of hearing a description turn into a song.</p>
+  <p>The distinguishing feature is not the interface. It is that the entire generation pipeline is local: a 1.7-billion-parameter model that plans the song, a text and lyric conditioner, a diffusion transformer that generates the audio latents, and a decoder that turns them into sound. There is no server doing the interesting part. Your prompts, your lyrics and your renders never leave the machine, because there is no code in the application that could send them.</p>
+</section>
 
-<h2>Your rights</h2>
-<p>Because we hold no personal data about you, there is nothing for us to export, correct
-or delete. All of your content is under your control on your own Mac.</p>
+<section class="cx-sec" id="cannot">
+  <h2>2. What it will not do</h2>
+  <p>Before anything else, because this is what decides whether Composa is any use to you:</p>
+  <ul class="cx-cannot">
+    <li><b>No stems.</b> You get a stereo mix, not separated instrument tracks. The instruments were never separate.</li>
+    <li><b>No audio in.</b> It cannot make a cover of a track you own, extend a song, repaint a section you dislike, or clone a voice from a recording. Those need a model path Composa does not ship, and offering the buttons while doing an ordinary render behind them would be worse than not offering them.</li>
+    <li><b>No editing.</b> There is no timeline and no arrangement view. A change means rendering again.</li>
+    <li><b>No Intel Macs.</b> The engine is built on Apple's MLX framework and needs Apple silicon.</li>
+    <li><b>No instant results.</b> Renders take minutes and are measurably heavy work for your Mac.</li>
+    <li><b>No guarantees from a good prompt.</b> Variance between seeds is large. Rendering more than one version is how the tool is meant to be used.</li>
+  </ul>
+  <p>The full list, with the reasoning behind each one, is in <a href="limits.html">What Composa cannot do</a>. It is the page we would read first.</p>
+</section>
 
-<h2>Changes</h2>
-<p>If this policy changes, the revised version will be published on this page with a new
-date above.</p>
+<section class="cx-sec" id="session">
+  <h2>3. What a session actually looks like</h2>
+  <ol class="cx-steps">
+    <li><b>Describe the music.</b> One sentence: <i>&ldquo;slow synthwave, analogue pads, night drive, melancholy&rdquo;</i>. Genre, instrumentation, mood and production style all land; anything that requires counting bars does not.</li>
+    <li><b>Lyrics, or not.</b> Type them, paste them, let Apple Intelligence write them on macOS 26, or switch on <b>instrumental</b> and skip words entirely. Section tags such as <span class="cx-lit">[Verse]</span> and <span class="cx-lit">[Chorus]</span> shape the arrangement.</li>
+    <li><b>Set the length.</b> Anywhere from 15 seconds to four minutes. Sixty seconds is the default and the right length for trying out prompts.</li>
+    <li><b>Create.</b> Progress is reported honestly by stage — planning, understanding the prompt, composing, rendering, mastering.</li>
+    <li><b>Listen, then re-roll.</b> Keep the seed to reproduce a render exactly; drop it to get something new. With Pro, ask for up to five versions at once and pick.</li>
+    <li><b>Export.</b> WAV, AIFF, FLAC, M4A or CAF, to wherever you choose. The music is yours, commercial use included.</li>
+  </ol>
+</section>
 
-<h2>Contact</h2>
-<p>Questions about this policy: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
-</main></body></html>
+<section class="cx-sec" id="engine">
+  <h2>4. The engine, in one paragraph</h2>
+  <p>A 1.7B language model with 65,535 audio-code tokens in its vocabulary plans the song at five codes per second, which is where structure and singing come from. Those codes are dequantised — finite scalar quantisation over a six-digit mixed radix — and upsampled into hints at 25 Hz. Meanwhile a Qwen3-Embedding-0.6B encoder reads your caption, a lyric encoder reads your words, and a timbre encoder sets the voice. A 24-layer diffusion transformer takes both and is integrated with a flow-matching Euler solver over eight steps, under adaptive projected classifier-free guidance. An Oobleck variational autoencoder decodes the result to 48 kHz stereo, in overlapping tiles so that peak memory does not grow with song length. Then a small mastering chain finishes it.</p>
+  <p>If that paragraph is the interesting part for you, the long version — with the shapes, the constants and the bugs that shaped the design — is in <a href="how-it-works.html">How a sentence becomes a song</a>.</p>
+</section>
+
+<section class="cx-sec" id="offline">
+  <h2>5. Why running locally is the point</h2>
+  <p>Being offline is not an ideological flourish here. It has four concrete consequences:</p>
+  <div class="cx-ledger">
+    <div><dt>Nothing is uploaded</dt><dd>Unreleased lyrics, a client's brief, a half-formed idea — none of it is transmitted, because the application has no code that transmits it. Not &ldquo;we delete it after 30 days&rdquo;. Never sent.</dd></div>
+    <div><dt>No credits, no queue</dt><dd>You are not buying generations. There is no meter, no server-side quota and no waiting behind other users at peak time.</dd></div>
+    <div><dt>It keeps working</dt><dd>On a plane, on a train, in a studio with no Wi-Fi, and in five years if our host is gone. Installed weights do not check in with anyone to run.</dd></div>
+    <div><dt>It is checkable</dt><dd>Turn off Wi-Fi and generate a song. That is the whole test, and we would rather you ran it than believed us.</dd></div>
+  </div>
+  <p>The complete inventory of what the app can reach, and what it deliberately does not link, is in <a href="on-your-mac.html">What runs where</a>.</p>
+</section>
+
+<section class="cx-sec" id="requirements">
+  <h2>6. Requirements, without the asterisks</h2>
+  <div class="cx-ledger">
+    <div><dt>Mac</dt><dd>Apple silicon — M1 or later. Intel Macs are not supported.</dd></div>
+    <div><dt>macOS</dt><dd>14 or later. macOS 26 additionally if you want Apple Intelligence to write lyrics for you.</dd></div>
+    <div><dt>Download</dt><dd>Around 10.4 GB of model weights, once. The app shows the exact figure, read from the manifest, before it starts.</dd></div>
+    <div><dt>Free disk space</dt><dd>About 12.4 GB — the download plus 2 GB of headroom. Checked before the download begins, not halfway through it.</dd></div>
+    <div><dt>Memory</dt><dd>16 GB of unified memory is comfortable. 8 GB works, but not alongside a browser full of tabs and a video editor.</dd></div>
+    <div><dt>Time per song</dt><dd>Minutes, varying by several times across supported Macs and roughly in proportion to length. We do not quote a single number, because any single number would be untrue for most people.</dd></div>
+  </div>
+</section>
+
+<section class="cx-sec" id="price">
+  <h2>7. Free and Pro</h2>
+  <p>Composa is free to install and free to use: <b>three songs a day</b>, one version each, at full quality with no watermark and no export restriction. That is the real product, not a demo.</p>
+  <p><b>Composa Pro</b> removes the daily limit and lets you render up to five versions of a song in one run, so you can pick between interpretations instead of re-rolling one at a time. It is sold monthly, yearly, or as a one-time lifetime unlock, through the App Store.</p>
+  <p>What Pro does <em>not</em> do is change the engine. There is no better model behind the paywall, no faster server, no higher step count. Free and Pro renders come from identical weights running on your own machine — the only difference is how many of them you may make.</p>
+</section>
+
+<section class="cx-sec" id="deeper">
+  <h2>8. Read further</h2>
+  <div class="cx-ledger">
+    <div><dt><a href="how-it-works.html">How generation works</a></dt><dd>The five stages in detail: the audio-code language model, FSQ dequantisation, the conditioner, flow-matching sampling with APG guidance, and tiled VAE decoding.</dd></div>
+    <div><dt><a href="on-your-mac.html">What runs where</a></dt><dd>Every network call the app can make, the sandbox entitlements it declares, where files live, and how to verify the offline claim yourself.</dd></div>
+    <div><dt><a href="limits.html">What Composa cannot do</a></dt><dd>Stems, audio input, vocal clarity, memory cost, and what we do and do not intend to fix.</dd></div>
+    <div><dt><a href="support.html">Support</a></dt><dd>Download trouble, disk space, slow renders, structureless output, and removing the model set. Email goes to a person.</dd></div>
+  </div>
+  <p class="cx-stamp">Composa is written and published by Hugo Moriceau, an independent developer. Questions: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+</section>
+
+</div>
+</main>
+
+<footer class="cx-foot">
+  <div class="cx-foot-in">
+    <div class="cx-foot-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How generation works</a>
+      <a href="on-your-mac.html">What runs where</a>
+      <a href="limits.html">Limits</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>Composa for macOS — an offline AI music generator for Apple silicon.</p>
+    <p>© 2026 Hugo Moriceau. Support: <a href="mailto:hugomoriceau@icloud.com">hugomoriceau@icloud.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
